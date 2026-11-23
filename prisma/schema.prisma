@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id             String          @id @default(cuid())
+  email          String          @unique
+  passwordHash   String
+  creadoEn       DateTime        @default(now())
+  requerimientos Requerimiento[]
+}
+
+model Requerimiento {
+  id                String   @id @default(cuid())
+  creadoEn          DateTime @default(now())
+
+  usuarioId         String
+  usuario           Usuario  @relation(fields: [usuarioId], references: [id])
+
+  anchoTerreno      Float
+  largoTerreno      Float
+  numeroPisos       Int
+
+  ambientes         String
+  preferencias      String
+  alturaPiso        Float?
+  tipoTecho         String?
+  nivelAcabado      String?
+  esEsquina         Boolean?
+
+  presupuestoMinimo Float?
+  presupuestoMaximo Float?
+  plantilla3D       String?
+
+  estado            String   @default("PENDIENTE")
+}
