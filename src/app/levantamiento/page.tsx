@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { COLOR_WHATSAPP, enlaceWhatsAppRequerimiento } from "@/lib/whatsapp";
 import Link from "next/link";
 
 const AZUL = "#1C4FA0";
@@ -120,6 +121,15 @@ export default function LevantamientoPage() {
   const areaTerreno = anchoTerreno && largoTerreno ? Math.round(anchoTerreno * largoTerreno) : null;
   const areaTechada = areaTerreno && numeroPisos ? areaTerreno * numeroPisos : null;
   const tieneCochera = ambientes.some((a) => REGEX_COCHERA.test(a));
+
+  const enlaceWhatsAppContacto =
+    requerimientoId && presupuesto
+      ? enlaceWhatsAppRequerimiento(
+          requerimientoId,
+          presupuesto.presupuestoMinimo,
+          presupuesto.presupuestoMaximo,
+        )
+      : null;
 
   const paso = !anchoTerreno || !largoTerreno || !numeroPisos
     ? 1
@@ -286,36 +296,53 @@ export default function LevantamientoPage() {
                     Estimacion preliminar, sujeta a revision profesional. Margen de incertidumbre +/- 15%.
                   </p>
 
-                  <div className="mt-3">
-                    <p className="mb-1 text-xs font-medium" style={{ color: GRIS }}>
-                      Vista conceptual (generada por IA)
-                    </p>
-                    {generandoImagen && (
-                      <div
-                        className="flex h-48 items-center justify-center rounded-lg border-2 text-sm"
-                        style={{ borderColor: BORDE, backgroundColor: BG, color: GRIS }}
+                  {(generandoImagen || imagenRender) && (
+                    <div className="mt-3">
+                      <p className="mb-1 text-xs font-medium" style={{ color: GRIS }}>
+                        Vista referencial (imagen ilustrativa)
+                      </p>
+                      {generandoImagen && (
+                        <div
+                          className="flex h-48 items-center justify-center rounded-lg border-2 text-sm"
+                          style={{ borderColor: BORDE, backgroundColor: BG, color: GRIS }}
+                        >
+                          Cargando vista referencial...
+                        </div>
+                      )}
+                      {imagenRender && (
+                        <>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={imagenRender}
+                            alt="Imagen referencial de una vivienda similar"
+                            className="w-full rounded-lg border-2"
+                            style={{ borderColor: BORDE }}
+                          />
+                        </>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="mt-3 flex flex-col items-start gap-2">
+                    <a
+                      href={`/api/documento?id=${requerimientoId}`}
+                      className="inline-block rounded-lg px-4 py-2 text-xs font-bold text-white"
+                      style={{ backgroundColor: VERDE }}
+                    >
+                      Descargar documento PDF
+                    </a>
+                    {enlaceWhatsAppContacto && (
+                      <a
+                        href={enlaceWhatsAppContacto}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-block rounded-lg px-4 py-2 text-xs font-bold text-white"
+                        style={{ backgroundColor: COLOR_WHATSAPP }}
                       >
-                        Generando vista conceptual...
-                      </div>
-                    )}
-                    {imagenRender && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={imagenRender}
-                        alt="Vista conceptual de la vivienda"
-                        className="w-full rounded-lg border-2"
-                        style={{ borderColor: BORDE }}
-                      />
+                        Coordinar por WhatsApp
+                      </a>
                     )}
                   </div>
-
-                  <a
-                    href={`/api/documento?id=${requerimientoId}`}
-                    className="mt-3 inline-block rounded-lg px-4 py-2 text-xs font-bold text-white"
-                    style={{ backgroundColor: VERDE }}
-                  >
-                    Descargar documento PDF
-                  </a>
                 </div>
               ) : (
                 <p className="mt-1" style={{ color: VERDE }}>

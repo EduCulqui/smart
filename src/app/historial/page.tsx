@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { COLOR_WHATSAPP, enlaceWhatsAppRequerimiento } from "@/lib/whatsapp";
 
 const AZUL = "#1C4FA0";
 const LADRILLO = "#C1440E";
@@ -58,6 +59,7 @@ function TarjetaRequerimiento({ item }: { item: Requerimiento }) {
   });
   const mostrados = ambientes.slice(0, 4);
   const restantes = ambientes.length - mostrados.length;
+  const enlaceWhatsApp = enlaceWhatsAppRequerimiento(item.id, item.presupuestoMinimo, item.presupuestoMaximo);
 
   return (
     <div className="group relative overflow-hidden rounded-2xl border-2 bg-white shadow-sm transition hover:shadow-lg" style={{ borderColor: BORDE }}>
@@ -111,16 +113,29 @@ function TarjetaRequerimiento({ item }: { item: Requerimiento }) {
             )}
           </div>
 
-          <a
-            href={`/api/documento?id=${item.id}`}
-            className="flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:shadow-md"
-            style={{ backgroundColor: LADRILLO }}
-          >
-            PDF
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-              <path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </a>
+          <div className="flex flex-col items-end gap-2">
+            <a
+              href={`/api/documento?id=${item.id}`}
+              className="flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:shadow-md"
+              style={{ backgroundColor: LADRILLO }}
+            >
+              PDF
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                <path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </a>
+            {enlaceWhatsApp && (
+              <a
+                href={enlaceWhatsApp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:shadow-md"
+                style={{ backgroundColor: COLOR_WHATSAPP }}
+              >
+                WhatsApp
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </div>

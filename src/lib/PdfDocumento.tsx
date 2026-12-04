@@ -1,5 +1,5 @@
 // src/lib/PdfDocumento.tsx
-import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
+import { Document, Page, Text, View, Image, StyleSheet } from "@react-pdf/renderer";
 import {
   calcularMetradoMateriales,
   parsearAmbientesSeguro,
@@ -13,6 +13,11 @@ import {
   mapearNivelAcabado,
 } from "@/lib/presupuesto";
 import { OCUPACION_LOTE } from "@/lib/reglas";
+import {
+  descripcionImagenReferencia,
+  elegirImagenReferencia,
+  leerImagenReferencia,
+} from "@/lib/imagenesReferencia";
 
 const styles = StyleSheet.create({
   page: {
@@ -240,6 +245,27 @@ export function PdfDocumento({ requerimiento }: Props) {
       : []),
   ];
 
+  // Imagen referencial (ilustrativa) según pisos y esquina; si falla o no hay, el PDF sale sin ella.
+  let imagenReferencia: { data: Buffer; format: "jpg" | "png"; descripcion: string } | null = null;
+  try {
+    const elegida = elegirImagenReferencia({
+      id: requerimiento.id,
+      numeroPisos: requerimiento.numeroPisos,
+      esEsquina: requerimiento.esEsquina,
+      nivelAcabado: requerimiento.nivelAcabado,
+      tipoTecho: requerimiento.tipoTecho,
+    });
+    if (elegida) {
+      imagenReferencia = {
+        data: leerImagenReferencia(elegida),
+        format: elegida.formato,
+        descripcion: descripcionImagenReferencia(elegida),
+      };
+    }
+  } catch (error) {
+    console.error("No se pudo incluir la imagen referencial en el PDF:", error);
+  }
+
   return (
     <Document>
       <Page size="A4" style={styles.page}>
@@ -335,6 +361,21 @@ export function PdfDocumento({ requerimiento }: Props) {
             </Text>
           </View>
         </View>
+
+        {imagenReferencia && (
+          <View style={styles.seccion} wrap={false}>
+            <Text style={styles.seccionTitulo}>Vista referencial</Text>
+            {/* Image de @react-pdf no admite alt; no es un <img> HTML. */}
+            {/* eslint-disable-next-line jsx-a11y/alt-text */}
+            <Image
+              src={{ data: imagenReferencia.data, format: imagenReferencia.format }}
+              style={{ width: "100%", maxHeight: 190, objectFit: "contain" }}
+            />
+            <Text style={{ fontSize: 8, color: "#64748b", marginTop: 4 }}>
+              {imagenReferencia.descripcion}
+            </Text>
+          </View>
+        )}
 
         <Text style={styles.nota}>
           Documento generado automáticamente por SmartSpecs Construct como prototipo académico.
